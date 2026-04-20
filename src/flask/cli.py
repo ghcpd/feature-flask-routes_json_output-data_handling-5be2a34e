@@ -1090,7 +1090,7 @@ def _format_routes_table(
     for route in routes:
         row = [
             route["endpoint"],
-            ",".join(route["methods"]),
+            ", ".join(route["methods"]),
         ]
 
         if has_domain:
