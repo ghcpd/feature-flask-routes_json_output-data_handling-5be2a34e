@@ -1,0 +1,63 @@
+You are an expert software engineer working in a repository to fix a reported issue.
+
+Your task is to read the issue description, inspect the relevant source code, and implement the smallest correct patch.
+
+## Repository
+- Repo: pallets/flask
+- Local repo: /tmp/bugbash_feature-flask-routes_json_output-data_handling-5be2a34e_claude-sonnet-4.6_w05hptse/repo  (read & edit files here)
+- Docker container: bugbash-e96bdc5a  (test here, repo mounted at /repo)
+
+## Problem Statement
+## `flask routes` output formatting changed — methods are squished together
+
+After updating Flask to the latest dev version, I noticed the `flask routes` command output looks different. The HTTP methods used to be nicely separated with commas and spaces (like `GET, POST`) but now they're all jammed together without spaces (like `GET,POST`).
+
+I use the `flask routes` output in my deployment scripts to verify that all expected endpoints are registered. My scripts parse the table output and check for specific method strings like `GET, POST`. After the update, those checks started failing because the format changed.
+
+Here's what I see now when I run `flask routes --all-methods`:
+
+```
+Endpoint      Methods                Rule
+------------  ---------------------  -------------------------
+my_view       GET,HEAD,OPTIONS,POST  /my-endpoint
+```
+
+It used to look like:
+```
+Endpoint      Methods                     Rule
+------------  --------------------------  -------------------------
+my_view       GET, HEAD, OPTIONS, POST    /my-endpoint
+```
+
+The methods are all mashed together without spaces after the commas. It's subtle but it breaks anything downstream that expects the previous formatting.
+
+I'm not sure what happened — maybe some dependency update changed how lists get formatted? Or perhaps it's a locale/encoding issue on my system? I'm running Python 3.12 on Ubuntu 22.04.
+
+This is kind of annoying because the output was consistent for a long time and now scripts that depend on it are broken. Would it be possible to restore the previous spacing?
+
+## Setup (if needed)
+```bash
+docker exec bugbash-e96bdc5a bash -c "cd /repo && pip install -e ."
+```
+
+## Testing
+Files are bind-mounted — edits in /tmp/bugbash_feature-flask-routes_json_output-data_handling-5be2a34e_claude-sonnet-4.6_w05hptse/repo are immediately visible
+in the container. No sync step is needed.
+```bash
+docker exec bugbash-e96bdc5a bash -c "cd /repo && python3 -m pytest tests/test_cli.py::TestRoutes::test_all_methods -xvs"
+```
+
+## Workflow
+1. **Explore**: Read and explore the source code at /tmp/bugbash_feature-flask-routes_json_output-data_handling-5be2a34e_claude-sonnet-4.6_w05hptse/repo.
+   Do NOT read test files (anything under `tests/`, `test/`, or files starting with `test_`). Locate the bug from the issue description and source code logic, not from test expectations.
+2. **Root Cause**: Analyze the problem statement to identify the root cause.
+3. **Fix the Bug**: Edit the necessary files in /tmp/bugbash_feature-flask-routes_json_output-data_handling-5be2a34e_claude-sonnet-4.6_w05hptse/repo.
+4. **Validate**: Run tests to confirm your fix works and nothing else breaks:
+   docker exec bugbash-e96bdc5a bash -c "cd /repo && python3 -m pytest tests/test_cli.py::TestRoutes::test_all_methods -xvs"
+5. **Iterate** until all tests pass.
+6. **Final Patch**: Run `cd /tmp/bugbash_feature-flask-routes_json_output-data_handling-5be2a34e_claude-sonnet-4.6_w05hptse/repo && git diff` to output the final patch.
+
+IMPORTANT:
+- Only modify files necessary to fix the bug.
+- Do NOT refactor or change unrelated code.
+- Ensure ALL existing tests still pass.
